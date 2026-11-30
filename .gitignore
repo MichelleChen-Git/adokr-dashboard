@@ -1,0 +1,17 @@
+# 原始資料與匯出檔不進版控（避免資料外洩）
+*.xlsx
+*.xls
+*.csv
+封存/
+匯出/
+data/*.log
+# 明文彙總資料不進版控；GitHub 網站用 docs/ 裡的加密版（tools/build_pages.py 產生）
+data/data.js
+deploy/irsys/data/
+
+# 開發環境
+__pycache__/
+*.pyc
+.claude/
+~$*
+Thumbs.db

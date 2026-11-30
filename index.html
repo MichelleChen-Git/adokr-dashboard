@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>東海大學招好招滿 OKR 決策導航系統</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/styles.css?v=20261125a">
+</head>
+<body>
+  <!-- 即時診斷預警（自動由資料產生） -->
+  <section class="alert-bar">
+    <span class="alert-badge">OKR 即時診斷預警</span>
+    <div class="ticker"><div class="ticker-track" id="ticker"></div></div>
+  </section>
+
+  <!-- 固定頂部：標題、工具列、篩選、模組分頁 -->
+  <div class="sticky-top" id="stickyTop">
+    <header class="app-header">
+      <div class="logo">THU<br>IR</div>
+      <div class="titles">
+        <h1>東海大學招好招滿 OKR 全週期決策導航系統</h1>
+        <p>Tunghai Enrollment-to-Graduation OKR Navigator ｜ 招生生源 × 註冊達標 × 就學穩定 × 學習支持</p>
+      </div>
+      <div class="updated" id="updated"></div>
+    </header>
+    <div class="toolbar">
+      <button class="btn btn-teal" id="btnTour">🧭 啟動本頁動態導覽</button>
+      <button class="btn" id="btnTheme">🌓 主題切換</button>
+    </div>
+    <section class="filters">
+      <label>學院篩選：
+        <select id="fCollege"></select>
+      </label>
+      <span id="moduleControls" class="module-controls"></span>
+      <div class="filter-chips">
+        <span class="chip-ok" id="scopeChip"></span>
+        <span class="chip-info" id="buildChip"></span>
+      </div>
+    </section>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+
+  <main id="main">
+    <section class="card overview" id="overview"></section>
+    <section class="card steps" id="steps"></section>
+    <section class="insights" id="insights"></section>
+    <section class="grid" id="module"></section>
+  </main>
+
+  <footer class="foot">東海大學 校務研究｜資料來源：資料夾內 Excel（tools/build_data.py 彙總，不含學號）｜Copyright 2026 © Tunghai University</footer>
+
+  <div class="tour-tip" id="tourTip" hidden>
+    <div class="tour-step" id="tourStep"></div>
+    <p id="tourText"></p>
+    <div class="tour-btns"><button class="btn" id="tourSkip">結束</button><button class="btn btn-teal" id="tourNext">下一步</button></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="data/data.js?v=20261125095135"></script>
+  <script src="js/app.js?v=20261125n"></script>
+</body>
+</html>

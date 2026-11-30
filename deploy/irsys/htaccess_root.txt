@@ -1,0 +1,11 @@
+# 招好招滿 OKR 儀表板（Apache）：不列出目錄，擋掉設定檔與紀錄檔
+Options -Indexes
+<FilesMatch "^(config|auth|index_header)\.php$|\.(log|md)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

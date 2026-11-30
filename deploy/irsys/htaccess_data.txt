@@ -1,0 +1,8 @@
+# 資料資料夾：禁止任何直接存取（資料只能透過 okr-data.php 登入後取得）
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
