@@ -49,18 +49,61 @@ def encrypt(plain: bytes, password: str) -> dict:
     return {"v": 1, "iter": ITER, "salt": b64(salt), "iv": b64(iv), "ct": b64(ct)}
 
 
-GATE = r"""<div id="gate" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0f2e3a;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif">
-    <form id="gateForm" style="background:#fff;border-radius:14px;padding:28px 30px;width:min(360px,calc(100vw - 32px));box-shadow:0 10px 40px rgba(0,0,0,.35)">
+# 密碼頁背景：東海校園意象（晨光、大度山坡、相思樹林、路思義教堂的金黃琉璃瓦），自繪 SVG，不使用外部圖片
+GATE = r"""<div id="gate" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#fff6e6 0%,#fdf0dc 38%,#eef6ec 100%);font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;overflow:hidden">
+    <svg id="gateBg" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" style="position:absolute;inset:0;width:100%;height:100%">
+      <defs>
+        <radialGradient id="gSun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe6a8" stop-opacity=".95"/><stop offset="1" stop-color="#ffe6a8" stop-opacity="0"/></radialGradient>
+        <linearGradient id="gTileL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3cf6b"/><stop offset="1" stop-color="#d9a441"/></linearGradient>
+        <linearGradient id="gTileR" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2b34f"/><stop offset="1" stop-color="#b98532"/></linearGradient>
+        <pattern id="pTile" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="22" height="22" fill="none" stroke="#fff3cf" stroke-opacity=".45" stroke-width="1.4"/></pattern>
+      </defs>
+      <circle cx="1130" cy="250" r="230" fill="url(#gSun)"/>
+      <!-- 大度山坡 -->
+      <path d="M0 640 C 220 590 420 600 640 630 C 860 660 1080 600 1440 560 L1440 900 L0 900 Z" fill="#d7ead4"/>
+      <!-- 路思義教堂（雙曲面，兩片牆中間一道光縫） -->
+      <g transform="translate(1085 0)">
+        <path d="M-205 790 C -130 770 -45 640 -7 380 L -7 790 Z" fill="url(#gTileL)"/>
+        <path d="M-205 790 C -130 770 -45 640 -7 380 L -7 790 Z" fill="url(#pTile)"/>
+        <path d="M205 790 C 130 770 45 640 7 380 L 7 790 Z" fill="url(#gTileR)"/>
+        <path d="M205 790 C 130 770 45 640 7 380 L 7 790 Z" fill="url(#pTile)"/>
+        <path d="M-7 380 L -7 790 M7 380 L7 790" stroke="#fff8e2" stroke-width="1.5" opacity=".8"/>
+        <rect x="-225" y="786" width="450" height="10" rx="3" fill="#c9b38c"/>
+      </g>
+      <!-- 相思樹林 -->
+      <g fill="#86b98d">
+        <ellipse cx="860" cy="700" rx="70" ry="44"/><ellipse cx="910" cy="676" rx="54" ry="38"/>
+        <ellipse cx="1300" cy="690" rx="80" ry="48"/><ellipse cx="1360" cy="664" rx="56" ry="40"/>
+        <ellipse cx="150" cy="680" rx="90" ry="52"/><ellipse cx="80" cy="650" rx="60" ry="42"/><ellipse cx="230" cy="660" rx="58" ry="40"/>
+        <ellipse cx="470" cy="700" rx="64" ry="40"/>
+      </g>
+      <g fill="#6aa476">
+        <ellipse cx="885" cy="712" rx="44" ry="26"/><ellipse cx="1325" cy="706" rx="52" ry="28"/><ellipse cx="160" cy="700" rx="62" ry="30"/><ellipse cx="485" cy="716" rx="40" ry="24"/>
+      </g>
+      <g stroke="#7a6248" stroke-width="7" stroke-linecap="round">
+        <path d="M885 730 L885 790"/><path d="M1325 726 L1325 795"/><path d="M160 716 L160 790"/><path d="M485 732 L485 790"/>
+      </g>
+      <!-- 文理大道草坪 -->
+      <path d="M0 780 C 300 760 600 770 900 790 C 1100 802 1280 796 1440 780 L1440 900 L0 900 Z" fill="#bcdcbc"/>
+      <path d="M0 840 C 360 820 760 830 1100 850 C 1240 858 1360 854 1440 846 L1440 900 L0 900 Z" fill="#a8d1aa"/>
+    </svg>
+    <form id="gateForm" style="position:relative;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.8);border-radius:16px;padding:28px 30px;width:min(360px,calc(100vw - 32px));box-shadow:0 12px 40px rgba(120,90,40,.18)">
       <h2 style="margin:0 0 6px;font-size:1.15rem;color:#0f2e3a">東海大學招好招滿 OKR 儀表板</h2>
       <p style="margin:0 0 16px;color:#5b6b73;font-size:.85rem">校內彙總資料，請輸入密碼檢視</p>
       <input id="gatePw" type="password" autocomplete="current-password" placeholder="密碼" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #c9d3d8;border-radius:8px;font-size:1rem" autofocus>
       <button id="gateBtn" type="submit" style="margin-top:12px;width:100%;padding:10px;border:0;border-radius:8px;background:#0f7c86;color:#fff;font-size:1rem;cursor:pointer">進入</button>
       <p id="gateMsg" style="min-height:1.2em;margin:10px 0 0;color:#c0392b;font-size:.85rem"></p>
+      <p style="margin:14px 0 0;padding-top:12px;border-top:1px solid #e3e9ec;color:#5b6b73;font-size:.8rem;text-align:center">如有任何問題，請聯繫 永續處校務研究組</p>
     </form>
   </div>
   <script>
   (function () {
     var ENC = window.DATA_ENC, APP = "__APP__";
+    // 手機等直式畫面：背景改以路思義教堂為中心，避免教堂被裁掉
+    var bg = document.getElementById("gateBg");
+    function fitBg() { var w = innerWidth, h = innerHeight; if (w >= h) { bg.setAttribute("viewBox", "0 0 1440 900"); bg.setAttribute("preserveAspectRatio", "xMidYMax slice"); return; }
+      var vw = Math.max(480, Math.round(900 * w / h)); bg.setAttribute("viewBox", Math.min(1440 - vw, Math.max(0, 1085 - vw / 2)) + " 0 " + vw + " 900"); bg.setAttribute("preserveAspectRatio", "xMidYMax slice"); }
+    fitBg(); addEventListener("resize", fitBg);
     var b = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
     var msg = document.getElementById("gateMsg"), btn = document.getElementById("gateBtn"), pw = document.getElementById("gatePw");
     async function unlock(password) {
