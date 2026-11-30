@@ -4,9 +4,9 @@
   → 會請你輸入密碼（輸入時不顯示），之後打開網站要輸入同一組密碼才看得到資料。
 
 安全設計：
-- 資料先壓縮，再用 AES-256-GCM 加密；金鑰由密碼經 PBKDF2-SHA256（60 萬次）產生。
+- 資料先壓縮，再用 AES-256-GCM 加密；金鑰由密碼經 PBKDF2-SHA256（200 萬次）產生。
 - docs/ 裡只有加密後的資料（data/data.enc.js），沒有明文 data.js；密碼不會寫進任何檔案。
-- 網站與 repo 是公開的，任何人都能下載加密檔，所以密碼要夠長（至少 12 字元），並只告訴有權限的人。
+- 網站與 repo 是公開的，任何人都能下載加密檔離線猜密碼：密碼至少 6 字元，建議英文＋數字混合、不要用生日或常見字，並只告訴有權限的人。
 - 換密碼：重新執行本程式、輸入新密碼，再推上 GitHub 即可。
 
 需要套件：cryptography（pip install cryptography）
@@ -19,8 +19,8 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs")
-ITER = 600_000
-MIN_LEN = 12
+ITER = 2_000_000   # 每次猜密碼都要算這麼多次，密碼較短時用來拖慢破解
+MIN_LEN = 6
 
 
 def read(rel):
@@ -30,9 +30,11 @@ def read(rel):
 
 def ask_password():
     while True:
-        p1 = getpass.getpass(f"請設定網站密碼（至少 {MIN_LEN} 字元，輸入時不會顯示）：")
+        p1 = getpass.getpass(f"請設定網站密碼（至少 {MIN_LEN} 字元，建議英文＋數字，輸入時不會顯示）：")
         if len(p1) < MIN_LEN:
             print(f"密碼太短，請至少 {MIN_LEN} 個字元。"); continue
+        if p1.isdigit() or p1.isalpha():
+            print("提醒：只有數字或只有英文較容易被猜中，建議英文與數字混合。")
         p2 = getpass.getpass("請再輸入一次確認：")
         if p1 != p2:
             print("兩次輸入不同，請重新設定。"); continue
