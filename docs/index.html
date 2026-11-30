@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>東海大學招好招滿 OKR 決策導航系統</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/styles.css?v=20261125a">
+</head>
+<body>
+  <!-- 即時診斷預警（自動由資料產生） -->
+  <section class="alert-bar">
+    <span class="alert-badge">OKR 即時診斷預警</span>
+    <div class="ticker"><div class="ticker-track" id="ticker"></div></div>
+  </section>
+
+  <!-- 固定頂部：標題、工具列、篩選、模組分頁 -->
+  <div class="sticky-top" id="stickyTop">
+    <header class="app-header">
+      <div class="logo">THU<br>IR</div>
+      <div class="titles">
+        <h1>東海大學招好招滿 OKR 全週期決策導航系統</h1>
+        <p>Tunghai Enrollment-to-Graduation OKR Navigator ｜ 招生生源 × 註冊達標 × 就學穩定 × 學習支持</p>
+      </div>
+      <div class="updated" id="updated"></div>
+    </header>
+    <div class="toolbar">
+      <button class="btn btn-teal" id="btnTour">🧭 啟動本頁動態導覽</button>
+      <button class="btn" id="btnTheme">🌓 主題切換</button>
+    </div>
+    <section class="filters">
+      <label>學院篩選：
+        <select id="fCollege"></select>
+      </label>
+      <span id="moduleControls" class="module-controls"></span>
+      <div class="filter-chips">
+        <span class="chip-ok" id="scopeChip"></span>
+        <span class="chip-info" id="buildChip"></span>
+      </div>
+    </section>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+
+  <main id="main">
+    <section class="card overview" id="overview"></section>
+    <section class="card steps" id="steps"></section>
+    <section class="insights" id="insights"></section>
+    <section class="grid" id="module"></section>
+  </main>
+
+  <footer class="foot">東海大學 校務研究｜資料來源：資料夾內 Excel（tools/build_data.py 彙總，不含學號）｜Copyright 2026 © Tunghai University</footer>
+
+  <div class="tour-tip" id="tourTip" hidden>
+    <div class="tour-step" id="tourStep"></div>
+    <p id="tourText"></p>
+    <div class="tour-btns"><button class="btn" id="tourSkip">結束</button><button class="btn btn-teal" id="tourNext">下一步</button></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="data/data.enc.js?v=20261130083653"></script>
+  <div id="gate" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0f2e3a;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif">
+    <form id="gateForm" style="background:#fff;border-radius:14px;padding:28px 30px;width:min(360px,calc(100vw - 32px));box-shadow:0 10px 40px rgba(0,0,0,.35)">
+      <h2 style="margin:0 0 6px;font-size:1.15rem;color:#0f2e3a">東海大學招好招滿 OKR 儀表板</h2>
+      <p style="margin:0 0 16px;color:#5b6b73;font-size:.85rem">校內彙總資料，請輸入密碼檢視</p>
+      <input id="gatePw" type="password" autocomplete="current-password" placeholder="密碼" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #c9d3d8;border-radius:8px;font-size:1rem" autofocus>
+      <button id="gateBtn" type="submit" style="margin-top:12px;width:100%;padding:10px;border:0;border-radius:8px;background:#0f7c86;color:#fff;font-size:1rem;cursor:pointer">進入</button>
+      <p id="gateMsg" style="min-height:1.2em;margin:10px 0 0;color:#c0392b;font-size:.85rem"></p>
+    </form>
+  </div>
+  <script>
+  (function () {
+    var ENC = window.DATA_ENC, APP = "js/app.js?v=20261125n";
+    var b = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
+    var msg = document.getElementById("gateMsg"), btn = document.getElementById("gateBtn"), pw = document.getElementById("gatePw");
+    async function unlock(password) {
+      var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+      var key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b(ENC.salt), iterations: ENC.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      var gz = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b(ENC.iv) }, key, b(ENC.ct));
+      var text = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+      window.DATA = JSON.parse(text);
+      try { sessionStorage.setItem("okrPw", password); } catch (e) {}
+      document.getElementById("gate").remove();
+      var s = document.createElement("script"); s.src = APP; document.body.appendChild(s);
+    }
+    async function go(password, silent) {
+      btn.disabled = true; btn.textContent = "解密中…"; msg.textContent = "";
+      try { await unlock(password); }
+      catch (e) { try { sessionStorage.removeItem("okrPw"); } catch (x) {} if (!silent) msg.textContent = "密碼錯誤，請再試一次"; btn.disabled = false; btn.textContent = "進入"; pw.select(); }
+    }
+    document.getElementById("gateForm").onsubmit = function (e) { e.preventDefault(); if (pw.value) go(pw.value); };
+    var saved = null; try { saved = sessionStorage.getItem("okrPw"); } catch (e) {}
+    if (saved) go(saved, true);
+  })();
+  </script>
+</body>
+</html>
