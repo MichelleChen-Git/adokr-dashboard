@@ -115,6 +115,9 @@
     return { years, day, tot, partial, complete: years.filter(y => !partial.has(y)), rate: y => tot(y) / day.get(y) * 100 };
   })();
   const COLLEGES = uniq(T.regCollege.map(r => r.college)).sort();
+  // 「不分院」（博雅學士學位學程）不在學院層級的圖表顯示；全校總數仍包含
+  const HIDE_COLLEGE = "不分院";
+  const showCol = r => r.college !== HIDE_COLLEGE;
   const regOf = y => G.college ? T.regCollege.find(r => r.y === y && r.college === G.college) : T.regSchool.find(r => r.y === y);
   // 回傳 { ...數字, src }：src = "official"（教育部）或 "calc"（校內 SQL）
   const stabOf = y => {
@@ -144,7 +147,7 @@
     const f = T.intake.filter(inC), fy = f.filter(r => r.y === st.year);
     const byYear = intakeYears.map(y => sum(f.filter(r => r.y === y), r => r.n));
     const gKey = G.college ? "dept" : "college";
-    const groups = desc(gsum(fy, gKey));
+    const groups = desc(gsum(fy.filter(showCol), gKey));
     const total = sum(fy, r => r.n), prevT = sum(f.filter(r => r.y === st.year - 1), r => r.n);
     const county = desc(gsum(fy, "county"));
     const regionShare = (rows, rg) => sum(rows.filter(r => (COUNTY[r.county] || [])[2] === rg), r => r.n) / Math.max(1, sum(rows, r => r.n)) * 100;
@@ -207,7 +210,7 @@
    * M2 註冊率、M3 就學穩定度
    * ===================================================================== */
   function collegeMinis(rows, tg, opts, footFn) {
-    return `<div class="mini-grid">${rows.map(c => { const s = status(c.rate, tg, opts); return `<div class="mini ${G.college === c.college ? "hl" : ""}"><h4>${c.college}</h4>${donut(c.rate, s.text, "", s.cls, true)}<div class="fn">${footFn(c)}</div></div>`; }).join("")}</div>`;
+    return `<div class="mini-grid g3">${rows.map(c => { const s = status(c.rate, tg, opts); return `<div class="mini ${G.college === c.college ? "hl" : ""}"><h4>${c.college}</h4>${donut(c.rate, s.text, "", s.cls, true)}<div class="fn">${footFn(c)}</div></div>`; }).join("")}</div>`;
   }
 
   function mReg() {
@@ -252,9 +255,9 @@
     const st = M.stab = Object.assign({ year: last(stabYears) }, M.stab);
     const tg = target("stab");
     const sc = stabOf(st.year), s0 = status(sc.rate, tg);
-    const depAll = T.stabDept.filter(r => r.y === st.year), dep = depAll.filter(inC);
+    const depAll = T.stabDept.filter(r => r.y === st.year && showCol(r)), dep = depAll.filter(inC);
     const prev = new Map(T.stabDept.filter(r => r.y === st.year - 1).map(r => [r.dept, r.rate]));
-    const cols = T.stabCollege.filter(r => r.y === st.year).sort((a, b) => b.rate - a.rate);
+    const cols = T.stabCollege.filter(r => r.y === st.year && showCol(r)).sort((a, b) => b.rate - a.rate);
     const lv = T.leaves.filter(r => r.y === st.year && inC(r)), dr = T.drops.filter(r => r.y === st.year && inC(r));
     const lvR = desc(gsum(lv, "reason")).slice(0, 10), drR = desc(gsum(dr, "reason")).slice(0, 10);
     const lvT = sum(lv, r => r.n), drT = sum(dr, r => r.n);

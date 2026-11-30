@@ -104,9 +104,9 @@ def main():
     html = html.replace(app_m.group(0), GATE.replace("__APP__", app_m.group(1)))
     html = html.replace('<meta name="viewport"', '<meta name="robots" content="noindex, nofollow">\n  <meta name="viewport"', 1)
 
-    if os.path.isdir(OUT):
-        shutil.rmtree(OUT)
-    os.makedirs(os.path.join(OUT, "data")); os.makedirs(os.path.join(OUT, "css")); os.makedirs(os.path.join(OUT, "js"))
+    # 直接覆蓋檔案，不刪除資料夾（OneDrive 同步中刪資料夾常會「存取被拒」）
+    for sub in ("data", "css", "js"):
+        os.makedirs(os.path.join(OUT, sub), exist_ok=True)
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
     with open(os.path.join(OUT, "data", "data.enc.js"), "w", encoding="utf-8") as f:

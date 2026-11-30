@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="css/styles.css?v=20261125a">
+  <link rel="stylesheet" href="css/styles.css?v=20261130a">
 </head>
 <body>
   <!-- 即時診斷預警（自動由資料產生） -->
@@ -61,7 +61,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script src="data/data.enc.js?v=20261130083653"></script>
+  <script src="data/data.enc.js?v=20261130085232"></script>
   <div id="gate" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0f2e3a;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif">
     <form id="gateForm" style="background:#fff;border-radius:14px;padding:28px 30px;width:min(360px,calc(100vw - 32px));box-shadow:0 10px 40px rgba(0,0,0,.35)">
       <h2 style="margin:0 0 6px;font-size:1.15rem;color:#0f2e3a">東海大學招好招滿 OKR 儀表板</h2>
@@ -73,7 +73,7 @@
   </div>
   <script>
   (function () {
-    var ENC = window.DATA_ENC, APP = "js/app.js?v=20261125n";
+    var ENC = window.DATA_ENC, APP = "js/app.js?v=20261130b";
     var b = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
     var msg = document.getElementById("gateMsg"), btn = document.getElementById("gateBtn"), pw = document.getElementById("gatePw");
     async function unlock(password) {

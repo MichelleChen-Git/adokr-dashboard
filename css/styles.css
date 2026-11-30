@@ -130,6 +130,9 @@ input[type=number] { width: 78px; }
 .donut.full { --c: var(--full); }
 .donut.plain { --c: var(--s1); --soft: var(--card-2); }
 .mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+/* 學院甜甜圈（註冊率、就學穩定度）固定 3 欄 → 9 個學院排成 3×3；手機太窄時改 2 欄 */
+.mini-grid.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 520px) { .mini-grid.g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .mini { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
 .mini.hl { outline: 2px solid var(--teal); }
 .mini h4 { margin: 0; font-size: .92rem; color: var(--navy); }
