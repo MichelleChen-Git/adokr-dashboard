@@ -992,20 +992,21 @@
     ]
   };
 
+  // 分頁順序；代碼 M1、M2… 依順序自動編號（沒有資料的分頁會略過）
   const MODS = [
-    { id: "reg", code: "M1", name: "註冊率", fn: mReg, college: true, target: "reg" },
-    { id: "stab", code: "M2", name: "就學穩定度", fn: mStab, college: true, target: "stab" },
-    { id: "intake", code: "M3", name: "生源調查", fn: mIntake, college: true },
-    { id: "warn", code: "M4", name: "學業預警", fn: mWarn, college: true },
-    { id: "clubs", code: "M5", name: "社團參與", fn: mClubs, target: "clubs" },
-    { id: "scholar", code: "M6", name: "獎學金", fn: mScholar },
-    { id: "news", code: "M7", name: "新聞曝光", fn: mNews },
-    { id: "indig", code: "M8", name: "原民休退學", fn: mIndig, target: "indig" },
-    ...(FOOD.length ? [{ id: "food", code: "M9", name: "學餐滿意度", fn: mFood, target: "food" }] : []),
-    ...(ENV.length ? [{ id: "env", code: "M10", name: "校園環境", fn: mEnv, college: true, target: "env" }] : []),
-    ...(ECON.length ? [{ id: "econ", code: "M11", name: "經濟休學", fn: mEcon, college: true }] : []),
-    ...(RET.length ? [{ id: "ret", code: "M12", name: "復學分析", fn: mRet, college: true }] : [])
-  ];
+    { id: "reg", name: "註冊率", fn: mReg, college: true, target: "reg" },
+    { id: "stab", name: "就學穩定度", fn: mStab, college: true, target: "stab" },
+    { id: "intake", name: "生源調查", fn: mIntake, college: true },
+    { id: "clubs", name: "社團參與", fn: mClubs, target: "clubs" },
+    { id: "scholar", name: "獎助學金", fn: mScholar },
+    { id: "news", name: "新聞曝光", fn: mNews },
+    ...(FOOD.length ? [{ id: "food", name: "學餐滿意度", fn: mFood, target: "food" }] : []),
+    ...(ENV.length ? [{ id: "env", name: "校園環境", fn: mEnv, college: true, target: "env" }] : []),
+    ...(ECON.length ? [{ id: "econ", name: "經濟休學率", fn: mEcon, college: true }] : []),
+    ...(RET.length ? [{ id: "ret", name: "復學分析", fn: mRet, college: true }] : []),
+    { id: "indig", name: "原民休退學", fn: mIndig, target: "indig" },
+    { id: "warn", name: "學業預警", fn: mWarn, college: true }
+  ].map((m, i) => Object.assign(m, { code: "M" + (i + 1) }));
 
   /* ---------------- 資料擷取時間（各分頁右上方） ----------------
    * 資料庫表：MAX(updated_at)（build_data.py --sql 時讀取）；手動維護的 Excel：檔案修改時間 */
@@ -1062,8 +1063,8 @@
 
   function renderOverview() {
     const tier = G.college ? `${G.college} OKR 總覽` : `全校 OKR 總覽（${COLLEGES.length} 學院・日間學士班）`;
-    $("#overview").innerHTML = `<h2>${tier}</h2><p class="sub">點選指標可切換到對應模組｜社團、獎學金、新聞、原住民為全校口徑｜達標判定依上方目標值即時計算</p>
-      <div class="kpis">${kpiList().map(k => `<div class="kpi" data-tab="${k.tab}"><div class="l">${k.l}</div><div class="v ${k.cls === "bad" ? "bad" : k.cls ? "good" : ""}">${k.v}</div><div class="d">${k.d}</div></div>`).join("")}</div>`;
+    $("#overview").innerHTML = `<h2>${tier}</h2><p class="sub">點選指標可切換到對應模組｜社團、獎助學金、新聞、原住民為全校口徑｜達標判定依上方目標值即時計算</p>
+      <div class="kpis">${kpiList().sort((a, b) => MODS.findIndex(m => m.id === a.tab) - MODS.findIndex(m => m.id === b.tab)).map(k => `<div class="kpi" data-tab="${k.tab}"><div class="l">${k.l}</div><div class="v ${k.cls === "bad" ? "bad" : k.cls ? "good" : ""}">${k.v}</div><div class="d">${k.d}</div></div>`).join("")}</div>`;
     document.querySelectorAll(".kpi[data-tab]").forEach(el => el.onclick = () => { G.tab = el.dataset.tab; render(); });
   }
 
