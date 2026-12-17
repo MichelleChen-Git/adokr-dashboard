@@ -15,3 +15,6 @@ __pycache__/
 .claude/
 ~$*
 Thumbs.db
+# 主機版上傳包含未加密資料，不可進版控（tools/pack_host.py 產生）
+匯出/主機版/
+adokr-*.zip
